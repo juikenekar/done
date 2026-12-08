@@ -1,0 +1,266 @@
+
+3. Procedure: How to perform the practical
+Step 1: Create the topology
+Use the same topology as Experiment 8, with three routers connected in a line and one LAN connected to each router.
+medium.com
+ PC0  PC1                  PC2  PC3                  PC4  PC5
+  |    |                    |    |                    |    |
+ Switch0                  Switch1                  Switch2
+    |                        |                        |
+ Router0 --------------- Router1 --------------- Router2
+
+Step 2: Configure IP addressing
+We use the same IP addressing scheme as Experiment 8.
+
+A. LAN networks
+Device	 Interface	IP address	  Subnet mask
+Router0	 G0/0	    192.168.1.1	  255.255.255.0
+Router1	 G0/0	    192.168.2.1	  255.255.255.0
+Router2	 G0/0	    192.168.3.1	  255.255.255.0
+
+B. Router-to-router connections
+Router	Interface	IP address	Subnet mask
+Router0	G0/1	    10.0.12.1	255.255.255.252
+Router1	G0/1	    10.0.12.2	255.255.255.252
+Router1	G0/2	    10.0.23.1	255.255.255.252
+Router2	G0/1	    10.0.23.2	255.255.255.252
+
+C. PC IP configuration
+Go to PC → Desktop → IP Configuration → Static.
+PC	IP address	Subnet mask	    Default gateway
+PC0	192.168.1.2	255.255.255.0	192.168.1.1
+PC1	192.168.1.3	255.255.255.0	192.168.1.1
+PC2	192.168.2.2	255.255.255.0	192.168.2.1
+PC3	192.168.2.3	255.255.255.0	192.168.2.1
+PC4	192.168.3.2	255.255.255.0	192.168.3.1
+PC5	192.168.3.3	255.255.255.0	192.168.3.1
+
+Step 3: Configure router interfaces
+
+If starting fresh, configure the interfaces as follows.
+
+Router0
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.12.1 255.255.255.252
+no shutdown
+exit
+
+end
+
+
+Router1
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.12.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.23.1 255.255.255.252
+no shutdown
+exit
+
+end
+
+
+Router2
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.23.2 255.255.255.252
+no shutdown
+exit
+
+end
+
+
+Step 4: Configure RIP routing
+This is the main part of the experiment.
+
+RIP (Routing Information Protocol) is a dynamic distance-vector routing protocol that uses hop count to determine the best route.
+
+We configure RIPv2 on all three routers.
+
+Before configuring RIP, remove the OSPF configuration if you are reusing Experiment 8:
+enable
+configure terminal
+no router ospf 1
+Do this on all three routers.
+
+Router0 configuration
+router rip
+version 2
+no auto-summary
+network 192.168.1.0
+network 10.0.12.0
+exit
+
+Router1 configuration
+router rip
+version 2
+no auto-summary
+network 192.168.2.0
+network 10.0.12.0
+network 10.0.23.0
+exit
+
+Router2 configuration
+router rip
+version 2
+no auto-summary
+network 192.168.3.0
+network 10.0.23.0
+exit
+
+Important commands explained:
+Command	Purpose
+router rip	Enables RIP routing
+version 2	Enables RIPv2
+no auto-summary	Disables automatic classful route summarization
+network	Specifies networks participating in RIP
+exit	Exits RIP configuration mode
+no router ospf 1	Removes the previous OSPF process
+Step 5: Verify RIP configuration
+On each router, execute:
+
+1. Check routing table
+show ip route
+Look for routes marked with R. These are routes learned through RIP.
+
+2. Check RIP protocol
+show ip protocols
+Displays the active routing protocol and advertised networks.
+
+3. Check interfaces
+show ip interface brief
+Confirms that router interfaces are operational.
+raulprietofernandez.net
+Step 6: Test connectivity
+Open PC1 → Desktop → Command Prompt.
+
+Run:
+ping 192.168.3.2
+This tests communication from Router0's LAN to Router2's LAN.
+
+You can also test:
+ping 192.168.2.2
+ping 192.168.3.3
+Expected result: successful replies between PCs across different networks.
+
+The first ping may time out due to ARP resolution or routing convergence. Try again.
+4. Result
+RIPv2 was successfully configured on three routers in Cisco Packet Tracer. The routers exchanged routing information dynamically, learned routes to remote networks and successfully communicated between different LANs.
+
+5. Important viva questions
+1. What is RIP?
+Routing Information Protocol is a dynamic distance-vector routing protocol used to exchange routing information between routers.
+
+2. What type of routing protocol is RIP?
+Distance-vector routing protocol.
+
+3. What metric does RIP use?
+Hop count.
+
+4. What is a hop?
+A hop is one router through which a packet passes while travelling towards its destination.
+
+5. What is the maximum hop count in RIP?
+15 hops. A metric of 16 represents an unreachable destination.
+
+6. What are the versions of RIP?
+- RIPv1: Classful routing protocol.
+- RIPv2: Classless routing protocol that supports subnet masks and CIDR.
+
+7. What is the difference between RIPv1 and RIPv2?
+RIPv1	                      RIPv2
+Classful	                  Classless
+Does not send subnet masks	  Sends subnet masks
+Does not support VLSM	      Supports VLSM
+Broadcast updates	          Multicast updates
+No authentication support	  Supports authentication
+
+8. What is the purpose of version 2?
+It enables RIPv2, which supports classless routing and subnet masks.
+
+9. What does no auto-summary do?
+Disables automatic summarization of routes at classful network boundaries.
+
+10. How frequently does RIP send routing updates?
+Typically every 30 seconds.
+
+11. What is the administrative distance of RIP? 120
+
+12. What is the difference between static and dynamic routing?
+- Static routing: Routes are manually configured.
+- Dynamic routing: Routers automatically learn and update routes.
+
+13. What does the letter R mean in show ip route?
+It identifies a route learned through RIP.
+
+14. What is routing convergence?
+The process by which routers update their routing tables and reach a consistent view of network routes.
+
+15. What is the main disadvantage of RIP?
+Its maximum hop count of 15 limits its use in large networks, and convergence can be relatively slow.
+
+16. What is the difference between RIP and OSPF?
+RIP	OSPF
+
+Distance-vector	                        Link-state
+Uses hop count	                        Uses cost
+Maximum 15 usable hops	                No 15-hop limit
+Periodic updates	                    Link-state advertisements and topology updates
+Administrative distance 120	            Administrative distance 110
+Simpler configuration	                More complex configuration
+
+
+Quick revision sheet
+RIPv2
+REMEMBER THESE VALUES
+- Routers: 3
+- Topology: Linear
+- Protocol: RIPv2
+- Type: Distance-vector
+- Metric: Hop count
+- Maximum hops: 15
+- Unreachable metric: 16
+- Update interval: 30 seconds
+- Administrative distance: 120
+- LAN subnet mask: 255.255.255.0
+- Router link subnet mask: 255.255.255.252
+
+
+Most important configuration commands
+router rip
+version 2
+no auto-summary
+network 192.168.1.0
+network 10.0.12.0
+Verification commands
+show ip route
+show ip protocols
+show ip interface brief
+Connectivity test
+ping 192.168.3.2
+Remember the key distinction: RIP selects routes based on hop count, whereas OSPF selects routes based on cost. Both are dynamic routing protocols, but they use different methods to find paths.

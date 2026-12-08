@@ -1,0 +1,130 @@
+1. Commands to generate network traffic
+Run these commands in Windows Command Prompt while Wireshark is capturing.
+Command	Purpose
+ipconfig	Displays IP configuration
+ping 192.168.1.1	Generates ICMP traffic to the default gateway
+nslookup google.com	Generates DNS lookup traffic
+curl.exe --http1.1 http://example.com	Generates TCP and HTTP traffic
+2. Procedure
+1. Open Wireshark.
+2. Select the active network interface (Wi-Fi).
+3. Double-click the interface to start capturing packets.
+4. Open Command Prompt and execute the commands listed above.
+5. Return to Wireshark and stop the capture using the red stop button.
+6. Apply display filters to identify different protocols.
+7. Select individual packets and expand their protocol headers in the Packet Details panel.
+8. Examine the fields, their values and sizes.
+Useful Wireshark display filters:
+Filter	Purpose
+eth	Ethernet packets
+ip	IPv4 packets
+tcp	TCP packets
+udp	UDP packets
+icmp	ICMP packets
+dns	DNS packets
+3. Packet headers and components
+A. Ethernet II Header
+Total size: 14 bytes
+Field	Size	Description
+Destination MAC Address	6 bytes	MAC address of receiving device
+Source MAC Address	6 bytes	MAC address of sending device
+Type (EtherType)	2 bytes	Identifies encapsulated protocol
+Common EtherType values:
+- IPv4: 0x0800
+- IPv6: 0x86DD
+- ARP: 0x0806
+B. IPv4 Header
+Minimum size: 20 bytes; maximum: 60 bytes
+Field	Size	Description
+Version	4 bits	IP version (IPv4 = 4)
+Header Length (IHL)	4 bits	Size of IP header
+DSCP/ECN	8 bits	Service priority and congestion notification
+Total Length	16 bits	Entire IP packet size
+Identification	16 bits	Identifies fragmented packets
+Flags	3 bits	Controls fragmentation
+Fragment Offset	13 bits	Position of fragment
+TTL	8 bits	Limits packet lifetime
+Protocol	8 bits	Identifies upper-layer protocol
+Header Checksum	16 bits	Detects errors in IP header
+Source IP Address	32 bits	Sender's IP address
+Destination IP Address	32 bits	Receiver's IP address
+Options + Padding	Variable	Optional fields
+Common protocol numbers:
+- ICMP: 1
+- TCP: 6
+- UDP: 17
+C. TCP Header
+Minimum size: 20 bytes; maximum: 60 bytes
+Field	Size	Description
+Source Port	16 bits	Sender's port
+Destination Port	16 bits	Receiver's port
+Sequence Number	32 bits	Position of data in byte stream
+Acknowledgment Number	32 bits	Next expected sequence number
+Data Offset	4 bits	TCP header length
+Reserved	3 bits	Reserved for future use
+Flags	9 bits	Control connection and data transfer
+Window Size	16 bits	Receiver's advertised window
+Checksum	16 bits	Error detection
+Urgent Pointer	16 bits	Indicates urgent data position
+Options + Padding	Variable	Optional TCP parameters
+Important TCP flags:
+- SYN: Establish connection.
+- ACK: Acknowledge received data.
+- FIN: Terminate connection.
+- RST: Reset connection.
+- PSH: Push data to application.
+- URG: Urgent pointer is valid.
+D. UDP Header
+Fixed size: 8 bytes
+Field	Size	Description
+Source Port	16 bits (2 bytes)	Sender's port
+Destination Port	16 bits (2 bytes)	Receiver's port
+Length	16 bits (2 bytes)	UDP header + data length
+Checksum	16 bits (2 bytes)	Error detection
+4. TCP vs UDP
+Feature	TCP	UDP
+Connection	Connection-oriented	Connectionless
+Reliability	Reliable	No delivery guarantee
+Acknowledgment	Available	No built-in ACK
+Retransmission	Available	No built-in retransmission
+Flow Control	Yes	No
+Header Size	20–60 bytes	8 bytes
+Overhead	Higher	Lower
+5. Result
+Successfully captured and analyzed Ethernet II, IPv4, TCP and UDP packet formats using Wireshark. Studied their header fields, sizes, addresses, ports, flags and other protocol information.
+6. Important viva questions
+1. What is Wireshark?
+A network protocol analyzer used to capture and inspect network packets.
+
+2. What is the size of an Ethernet II header?
+14 bytes.
+
+3. What is the minimum IPv4 header size?
+20 bytes.
+
+4. What is TTL?
+Time To Live, which limits how many router hops a packet can travel.
+
+5. What is the size of a UDP header?
+8 bytes.
+
+6. What is the minimum TCP header size?
+20 bytes.
+
+7. What is the difference between TCP and UDP?
+TCP provides reliable, connection-oriented communication, whereas UDP is connectionless and has no built-in delivery guarantee.
+
+8. What is a MAC address?
+A hardware address used to identify a network interface at the data link layer.
+
+9. What is a port number?
+A number used to identify an application or service on a device.
+
+10. What is packet fragmentation?
+Dividing an IP packet into smaller fragments for transmission across a network.
+
+11. What is a display filter?
+A Wireshark filter used to show only packets matching specified conditions.
+
+12. What is the difference between a packet and a frame?
+A packet is a network-layer data unit, while a frame is a data-link-layer data unit.

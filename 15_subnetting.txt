@@ -1,0 +1,168 @@
+1. Aim
+To implement subnetting, configure IP addressing schemes and test connectivity between different subnets using Cisco Packet Tracer.
+2. Requirements
+- Cisco Packet Tracer
+- 1 Router (2911)
+- 2 Switches (2960)
+- 4 PCs
+- Copper Straight-Through cables
+3. Procedure: How to perform the practical
+Step 1: Create the topology
+Place the devices in Packet Tracer and connect them:
+PC0 ──┐
+      ├── Switch0 ─── Router ─── Switch1 ──┬── PC2
+PC1 ──┘                                    └── PC3
+
+
+Step 2: Perform subnetting
+Original network: 192.168.1.0/24
+
+We divide it into /26 subnets.
+- Subnet mask: 255.255.255.192
+- Borrowed bits: 2
+- Number of subnets: \(2^2 = 4\)
+- Usable hosts per subnet: \(2^6 - 2 = 62\)
+
+
+Step 3: Configure IP addresses on PCs
+For each PC:
+
+Click PC → Desktop → IP Configuration → Static
+
+Enter the following:
+PC	IPv4 Address	Subnet Mask	    Default Gateway
+PC0	192.168.1.2	    255.255.255.192	192.168.1.1
+PC1	192.168.1.3	    255.255.255.192	192.168.1.1
+PC2	192.168.1.66	255.255.255.192	192.168.1.65
+PC3	192.168.1.67	255.255.255.192	192.168.1.65
+
+
+Step 4: Configure router interfaces
+Click Router → CLI.
+
+Enter:
+
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.192
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 192.168.1.65 255.255.255.192
+no shutdown
+exit
+
+end
+
+
+
+Explanation:
+Command	Purpose
+enable	Enters privileged mode
+configure terminal	Enters configuration mode
+interface g0/0	Selects router interface
+ip address	Assigns IP and subnet mask
+no shutdown	Activates the interface
+exit	Exits interface configuration
+end	Returns to privileged mode
+
+Verify using:
+show ip interface brief
+
+Both interfaces should show up/up.
+
+Step 5: Test connectivity
+Click PC → Desktop → Command Prompt.
+
+Run these commands:
+Test	Command	Expected
+PC0 to PC1	ping 192.168.1.3	Successful
+PC2 to PC3	ping 192.168.1.67	Successful
+PC0 to PC2	ping 192.168.1.66	Successful
+PC2 to PC0	ping 192.168.1.2	Successful
+
+Step 6: Verify using Simulation Mode
+1. Switch from Realtime to Simulation.
+2. Click Edit Filters.
+3. Select only ARP and ICMP.
+4. Click the closed envelope icon (Add Simple PDU).
+5. Click PC0, then PC2.
+6. Press Auto Capture / Play.
+7. Observe the packet movement in the Event List.
+
+Observe:
+- ARP resolves MAC addresses.
+- ICMP Echo Request travels from PC0 to PC2.
+- ICMP Echo Reply travels back to PC0.
+- Router forwards packets between subnets.
+4. Result
+Subnetting was successfully implemented by dividing the 192.168.1.0/24 network into smaller /26 subnets. IP addresses were assigned to PCs and router interfaces, and connectivity was tested within and between subnets using Cisco Packet Tracer.
+
+
+5. Important viva questions
+1. What is subnetting?
+Dividing a large network into smaller logical networks called subnets.
+
+2. Why is subnetting used?
+- Efficient IP address utilization.
+- Better network organization.
+- Reduces broadcast domain size.
+
+3. What is a subnet mask?
+A 32-bit value that identifies the network and host portions of an IP address.
+
+4. What does /26 mean?
+The first 26 bits represent the network portion of the IPv4 address.
+
+5. How many usable hosts are available in a /26 subnet?
+\[
+2^{32-26}-2=62
+\]
+
+6. Why do we subtract 2?
+One address is reserved for the network address and one for the broadcast address.
+
+7. What is a default gateway?
+The router interface through which a device communicates with other networks.
+
+8. Why do we need a router in this topology?
+To forward packets between different subnets.
+
+9. What is a broadcast address?
+An address used to send packets to all hosts in a particular subnet.
+
+10. What is CIDR?
+Classless Inter-Domain Routing. It represents network prefixes using slash notation, such as /26.
+
+11. What is the purpose of ping?
+To test network reachability using ICMP Echo Request and Echo Reply messages.
+
+12. What does no shutdown do?
+It enables a router interface that is administratively disabled.
+
+13. What is the difference between a switch and a router?
+A switch forwards frames within a LAN using MAC addresses. A router forwards packets between networks using IP addresses.
+
+14. What happens when PC0 communicates with PC2?
+PC0 sends the packet to its default gateway. The router forwards it to the second subnet, where PC2 receives it.
+
+Quick revision: Memorize these values
+ /26 
+Subnet mask: 255.255.255.192
+
+Total subnets: 4
+
+Usable hosts per subnet: 62
+
+Network 1: 192.168.1.0
+
+Network 2: 192.168.1.64
+
+Router interfaces: 192.168.1.1 and 192.168.1.65
+
+Connectivity test: ping
+
+Important: There is no separate programming code in this experiment. The practical is implemented using Packet Tracer GUI configuration and Cisco IOS router commands.

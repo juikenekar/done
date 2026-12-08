@@ -1,0 +1,80 @@
+Experiment 14: Analyze Ethernet, IP, TCP and UDP Packet Formats Using Wireshark
+1. Aim
+To capture and analyze Ethernet, IP, TCP and UDP packet formats using Wireshark for network traffic analysis.
+2. Requirements
+- Wireshark installed
+- Active Wi-Fi or Ethernet connection
+- Internet connection
+- Windows Command Prompt / PowerShell
+3. Procedure
+Step 1: Start packet capture
+1. Open Wireshark.
+2. Select your active Wi-Fi or Ethernet interface.
+3. Double-click the interface to start capturing.
+4. Generate network traffic using the commands below.
+Step 2: Generate different types of traffic
+Protocol	Command	Purpose
+ICMP	ping 8.8.8.8	Generate ICMP packets
+DNS/UDP	nslookup google.com	Generate DNS queries
+TCP	curl.exe --http1.1 https://example.com	Generate TCP traffic
+ARP	arp -a	Display ARP cache (not guaranteed to generate ARP traffic)
+
+Step 3: Apply Wireshark display filters
+Filter	Displays
+eth	Ethernet packets
+ip	IPv4 packets
+tcp	TCP packets
+udp	UDP packets
+icmp	ICMP packets
+dns	DNS packets
+arp	ARP packets
+
+Step 4: Analyze packet headers
+1. Select a packet from the packet list.
+2. Expand the protocol layers in the Packet Details panel.
+3. Examine the relevant fields.
+4. Important packet formats
+Protocol	Important fields	Header size
+Ethernet II	Destination MAC, Source MAC, Type	14 bytes
+IPv4	Version, Header Length, TTL, Protocol, Source IP, Destination IP	20 bytes minimum
+TCP	Source Port, Destination Port, Sequence Number, ACK Number, Flags, Window Size	20 bytes minimum
+UDP	Source Port, Destination Port, Length, Checksum	8 bytes
+
+5. Useful additional filters
+Filter	Purpose
+tcp.port == 80	HTTP traffic
+tcp.port == 443	HTTPS over TCP
+udp.port == 53	DNS over UDP
+tcp.flags.syn == 1	TCP connection initiation
+tcp.flags.fin == 1	TCP connection termination
+tcp.flags.reset == 1	TCP reset packets
+tcp.analysis.retransmission	TCP retransmissions
+ip.src == 192.168.1.10	Packets from a particular IP
+ip.dst == 192.168.1.10	Packets to a particular IP
+
+Replace the example IP with the actual IP address.
+6. What to observe
+- Ethernet: Source MAC, destination MAC and EtherType.
+- IPv4: Source IP, destination IP, TTL and protocol number.
+- TCP: Source/destination ports, sequence number, acknowledgement number and flags.
+- UDP: Source/destination ports, length and checksum.
+7. Important viva points
+- Wireshark: A network protocol analyzer used to capture and inspect packets.
+- Ethernet: Provides data-link layer framing and MAC addressing.
+- IP: Provides logical addressing and packet routing.
+- TCP: Connection-oriented and reliable transport protocol.
+- UDP: Connectionless transport protocol with lower overhead.
+- TCP handshake: SYN → SYN-ACK → ACK.
+- TCP termination: Commonly uses FIN and ACK packets.
+- DNS: Converts domain names into IP addresses.
+- TTL: Limits how long an IP packet can circulate through routers.
+- Port number: Identifies the application or service communicating.
+8. Important notes
+- Use your active Wi-Fi/Ethernet adapter, not the Npcap Loopback Adapter, for this experiment.
+- ping generates ICMP traffic, nslookup generally generates DNS over UDP, and curl --http1.1 generates HTTP traffic over TCP.
+- If the browser uses QUIC, it may show UDP instead of TCP. Use the curl command above to generate TCP traffic.
+- Wi-Fi captures may show Ethernet II frames rather than raw 802.11 frames, depending on adapter and driver support.
+- Stop the capture using the red square button and save it as a .pcapng file.
+Quick sequence to remember:
+
+Start Capture → Generate Traffic → Apply Filter → Select Packet → Expand Header → Analyze Fields → Save Capture

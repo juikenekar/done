@@ -1,0 +1,264 @@
+
+
+
+ PC0  PC1                  PC2  PC3                  PC4  PC5
+  |    |                    |    |                    |    |
+ Switch0                  Switch1                  Switch2
+    |                        |                        |
+ Router0 --------------- Router1 --------------- Router2
+
+
+The routers are connected using /30 networks, while the LANs use /24 networks.
+Step 2: Configure IP addressing
+We used the following IP addressing scheme.
+
+A. LAN networks
+Device	Interface	IP address	 Subnet mask
+Router0	G0/0	    192.168.1.1	 255.255.255.0
+Router1	G0/0	    192.168.2.1	 255.255.255.0
+Router2	G0/0	    192.168.3.1	 255.255.255.0
+
+B. Router-to-router connections
+Router	Interface	IP address	 Subnet mask
+Router0	G0/1	    10.0.12.1	 255.255.255.252
+Router1	G0/1	    10.0.12.2	 255.255.255.252
+Router1	G0/2	    10.0.23.1	 255.255.255.252
+Router2	G0/1	    10.0.23.2	 255.255.255.252
+
+C. PC IP configuration
+
+Go to PC → Desktop → IP Configuration → Static.
+PC	IP address	  Subnet mask	  Default gateway
+PC0	192.168.1.2	  255.255.255.0	  192.168.1.1
+PC1	192.168.1.3	  255.255.255.0	  192.168.1.1
+PC2	192.168.2.2	  255.255.255.0	  192.168.2.1
+PC3	192.168.2.3	  255.255.255.0	  192.168.2.1
+PC4	192.168.3.2	  255.255.255.0	  192.168.3.1
+PC5	192.168.3.3	  255.255.255.0	  192.168.3.1
+
+Step 3: Configure router interfaces
+Click each router → CLI.
+
+Router0
+
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.12.1 255.255.255.252
+no shutdown
+exit
+
+end
+
+
+
+Router1
+
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.12.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.23.1 255.255.255.252
+no shutdown
+exit
+
+end
+
+
+
+Router2
+
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.23.2 255.255.255.252
+no shutdown
+exit
+
+end
+
+
+
+Step 4: Configure OSPF routing
+This is the main part of the experiment.
+
+OSPF (Open Shortest Path First) is a dynamic routing protocol. It allows routers to automatically learn routes to other networks.
+
+We use:
+- OSPF process ID: 1
+- Area: 0 (Backbone Area)
+- Wildcard masks to identify networks.
+
+Router0 configuration
+
+enable
+configure terminal
+
+router ospf 1
+network 192.168.1.0 0.0.0.255 area 0
+network 10.0.12.0 0.0.0.3 area 0
+
+end
+
+
+
+Router1 configuration
+
+enable
+configure terminal
+
+router ospf 1
+network 192.168.2.0 0.0.0.255 area 0
+network 10.0.12.0 0.0.0.3 area 0
+network 10.0.23.0 0.0.0.3 area 0
+
+end
+
+
+
+Router2 configuration
+
+enable
+configure terminal
+
+router ospf 1
+network 192.168.3.0 0.0.0.255 area 0
+network 10.0.23.0 0.0.0.3 area 0
+
+end
+
+
+
+Step 5: Verify OSPF configuration
+On each router, execute: show ip ospf neighbor
+
+
+This displays neighboring OSPF routers.
+
+Then execute: show ip route
+
+
+Look for routes marked with O. These are routes learned through OSPF.
+
+You can also execute:
+show ip protocols
+
+
+
+Step 6: Test connectivity
+Open PC5 → Desktop → Command Prompt.
+
+Run:
+ping 192.168.1.2
+
+
+This tests communication from the third LAN to the first LAN.
+
+You can also test:
+ping 192.168.2.2
+ping 192.168.3.2
+
+
+5. Important viva questions
+1. What is OSPF?
+Open Shortest Path First is a dynamic link-state routing protocol used to determine the best path for forwarding packets.
+
+2. What is dynamic routing?
+A routing method in which routers automatically learn and update routes using routing protocols.
+
+3. What is a link-state routing protocol?
+A protocol in which routers share information about network links to build a topology database.
+
+4. What is Single-Area OSPF?
+An OSPF configuration in which all participating routers operate within one area, usually Area 0.
+
+5. What is Area 0?
+The backbone area of OSPF. It is used to connect other OSPF areas.
+
+6. What algorithm does OSPF use?
+Dijkstra's Shortest Path First (SPF) algorithm.
+
+7. What is the OSPF process ID?
+A locally significant number used to identify an OSPF routing process. We used process ID 1.
+
+8. What is a wildcard mask?
+The inverse of a subnet mask. It specifies which bits of an IP address must match.
+
+9. What is the difference between static and dynamic routing?
+- Static routing: Routes are manually configured.
+- Dynamic routing: Routes are learned and updated automatically.
+
+10. What does show ip route display?
+The router's routing table, including directly connected and dynamically learned routes.
+
+11. What does the letter O mean in the routing table?
+It identifies a route learned through OSPF.
+
+12. What is an OSPF neighbor?
+Another router with which an OSPF router establishes an adjacency to exchange routing information.
+
+13. What is the administrative distance of OSPF?
+110
+
+14. What metric does OSPF use?
+Cost, generally calculated using interface bandwidth.
+
+15. What is the purpose of /30 subnetting between routers?
+It provides two usable IPv4 addresses, which is sufficient for a point-to-point router connection.
+
+16. What is the difference between RIP and OSPF?
+RIP	OSPF
+Distance-vector protocol	Link-state protocol
+Uses hop count	Uses cost
+Maximum 15 usable hops	No 15-hop limit
+Periodic routing updates	Uses link-state advertisements and topology updates
+
+
+Quick revision sheet
+OSPFv2
+REMEMBER THESE VALUES
+- Routers: 3
+- Topology: Linear
+- Process ID: 1
+- Area: 0
+- LAN subnet mask: 255.255.255.0 (/24)
+- Router link subnet mask: 255.255.255.252 (/30)
+- Routing algorithm: Dijkstra's SPF
+- Metric: Cost
+- Administrative distance: 110
+
+Most important verification commands
+show ip ospf neighbor
+show ip route
+show ip protocols
+show ip interface brief
+
+
+Connectivity test
+ping 192.168.1.2
+
+
+
+Remember the key distinction: OSPF is dynamic routing. You configure the participating networks once, and routers learn remote routes automatically instead of manually entering every route.
